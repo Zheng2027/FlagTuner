@@ -1,0 +1,9 @@
+{
+  "project_id": 182311,
+  "title": "Low-THD Three-Leg Inverter with Variable Modulation Index",
+  "description": "Simulation of a three-phase inverter using unipolar SPWM in MATLAB with FFT-based THD measurement and waveform analysis.",
+  "source": "Community",
+  "screenshot_url": "https://www.mathworks.com/responsive_image/220/165/0/0/0/cache/matlabcentral/mlc-downloads/downloads/f6071ba1-84d6-4984-82bd-b4238ca1373a/7155b81c-6ce2-4018-ad53-396d51a8ed1e/images/thumbnail.png",
+  "project_url": "https://www.mathworks.com/matlabcentral/fileexchange/182311-low-thd-three-leg-inverter-with-variable-modulation-index",
+  "page_href": "/matlabcentral/fileexchange/182311-low-thd-three-leg-inverter-with-variable-modulation-index"
+}

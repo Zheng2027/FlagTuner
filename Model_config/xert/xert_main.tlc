@@ -1,0 +1,110 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%    hdrt_interface.c
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ 
+
+%openfile buffSrc = "xert_main.tmp"
+%assign currentTime = FEVAL("datetime('now','TimeZone','local','Format','d-MMM-y HH:mm:ss Z')")
+%assign qbaseRate = ::CompiledModel.FixedStepOpts.FixedStep
+%assign qmodelName = ::CompiledModel.Name
+%assign qNumSampleTimes =::CompiledModel.NumSampleTimes
+%assign qNumSystems = ::CompiledModel.NumSubsystems
+%if ISFIELD(::CompiledModel, "NumTasks")
+    %assign qNumTasks = ::CompiledModel.NumTasks
+%else
+    %assign qNumTasks = -1
+%endif
+%assign qNumSignals = ::CompiledModel.NumBlockSignals
+%assign qNumParams = ::CompiledModel.NumBlockParams
+
+/**
+ * ============================================================================
+ *      Filename : xert_main.c
+ *
+ *    Description: 
+ *        Author : hdrt tool chain, count123@neu.edu.cn
+ *        Date              : %<TLC_TIME> (%<currentTime>)
+ *        stepSize          : %<qbaseRate>
+ *        modelName         : %<qmodelName>
+ *        NumSubsystems     : %<qNumSystems>
+ *        NumTasks          : %<qNumTasks>
+ *        NumSampleTimes    : %<qNumSampleTimes>
+ *        NumBlockSignals   : %<qNumSignals>
+ *        NumBlockParams    : %<qNumParams>
+ *
+ * ============================================================================
+ */
+#define _GNU_SOURCE
+#include <stdlib.h>
+#include <stdio.h>
+#include "%<qmodelName>.h"
+#include "rtwtypes.h"
+#include "limits.h"
+#include "framework/timeSample.h"
+#include "framework/taskIsolation.h"
+#include "framework/thread.h"
+
+
+int main(int argc, const char *argv[])
+{
+
+    int cpu = 3, iterations = 10000;
+    if (argc == 3) {
+        cpu = atoi(argv[1]);
+        iterations = atoi(argv[2]);
+    }
+  
+    EPCPU_BIND(cpu);
+    EPRT_FIFO();
+    lockMemory();
+    int cpuFreq = get_cpu_freq_mhz();
+  
+
+    const char *model_name = "%<qmodelName>";
+
+    uint64_t ts = 0, te = 0, tdel = 0, sum = 0, max = 0;
+    int pre_step = 0;
+    
+    // Initialization callback of the model
+    %<qmodelName>_initialize();
+
+    busy_loop(1);
+    
+#if defined(TASK_ISOLATION)
+    enableTaskIsolation();
+#endif
+
+    for (int ii=0; ii<iterations; ++ii) {
+        ts = get_tsc();
+        
+        // One-step callback of the model
+        %<qmodelName>_step();
+        
+        te = get_tsc();
+        if (ii > pre_step) {
+            tdel = 1000 * (te - ts) / cpuFreq;
+            sum += tdel;
+            if (tdel > max) max = tdel;
+    }
+
+        asm volatile("mfence" ::: "memory");
+    }
+    
+#if defined(TASK_ISOLATION)
+    disableTaskIsolation();
+#endif    
+    
+    // Termination callback of the model
+    %<qmodelName>_terminate();
+    
+    printf("\n*****************************\n");
+    printf("\nCPU_HZ: %d\n", cpuFreq);
+    printf("Model: %s\n", model_name);
+    printf("\nAOET: %8lu ns\n", (sum / (uint64_t)(iterations - pre_step)));
+    printf("MOET: %8lu ns\n", max);
+    printf("\n*****************************\n");
+    
+    return 0;
+}
+
+%closefile buffSrc

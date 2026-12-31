@@ -1,0 +1,9 @@
+{
+  "project_id": 125595,
+  "title": "Three Phase Five Level Neutral Point Clamped Converter (NPC)",
+  "description": "A three phase NPC converter is designed to use the proper voltage sharing across the power switches by using Multi-PWM technique.",
+  "source": "Community",
+  "screenshot_url": "https://www.mathworks.com/responsive_image/220/165/0/0/0/cache/matlabcentral/mlc-downloads/downloads/82ad5dd0-923f-4aa8-9680-53631cd2e82c/427d6e29-2bb5-438e-9358-e973cf94620e/images/thumbnail.png",
+  "project_url": "https://www.mathworks.com/matlabcentral/fileexchange/125595-three-phase-five-level-neutral-point-clamped-converter-npc",
+  "page_href": "/matlabcentral/fileexchange/125595-three-phase-five-level-neutral-point-clamped-converter-npc"
+}

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+config/
+Algorithm/*/logs/
+Algorithm/*/logs
+Algorithm/*/*_result_group_*.json
+Algorithm/*/*_prior_group_*.json
